@@ -1,4 +1,5 @@
 /bin/
+/.qlot/
 *.fasl
 *.*fsl
 *.x86f

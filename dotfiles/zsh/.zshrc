@@ -163,12 +163,16 @@ function dates() {
 # qlinit <dir>: a Common Lisp project skeleton (quickproject, through Quicklisp)
 # in <dir>, created if it isn't there, named after its last component; then cd
 # into it. It asks for a description, version, license (fzf) and dependencies
-# (fset and arrows unless you say otherwise); a blank answer takes the
-# default. ~/.config/quickproject/qlinit.lisp makes the project from the
-# template next to it, and has Quicklisp download the dependencies. In an
-# existing directory it replaces the template's files and leaves the rest
-# alone. The author is git's user.name <user.email>. Then it pins SBCL and icl
-# in the project's mise.toml, whose tasks build, run, test and start a REPL.
+# (alexandria, fset, arrows and neat-lambda unless you say otherwise):
+# Quicklisp systems, or owner/repo for one on GitHub. A blank answer takes the
+# default.
+# ~/.config/quickproject/qlinit.lisp makes the project from the template next
+# to it, with a qlfile for qlot, which puts the libraries in the project's
+# .qlot/ (qlot is a quickproject alternative only for the libraries: it makes
+# no skeleton). In an existing directory it replaces the template's files and
+# leaves the rest alone. The author is git's user.name <user.email>. Then it
+# pins SBCL and icl in the project's mise.toml, whose tasks build, run, test
+# and start a REPL, and installs the libraries (mise run deps).
 function qlinit() {
   if (( $# != 1 )); then
     echo "usage: qlinit <dir>" >&2
@@ -191,10 +195,10 @@ function qlinit() {
           --header='Enter picks (or keeps what you typed), Esc for MIT' \
           --bind='enter:accept-or-print-query')
   echo "License: ${license:-MIT}"
-  read -r "depends?Depends on [fset arrows] (space-separated systems, - for none): " \
+  read -r "depends?Depends on [alexandria fset arrows HenryS1/neat-lambda] (space-separated systems or GitHub owner/repo, - for none): " \
     || return
   case $depends in
-    '') depends="fset arrows" ;;
+    '') depends="alexandria fset arrows HenryS1/neat-lambda" ;;
     -) depends= ;;
   esac
 
@@ -205,8 +209,10 @@ function qlinit() {
     sbcl --noinform --non-interactive --load ~/.config/quickproject/qlinit.lisp \
     || return
   cd -- "$dir" || return
-  # The project's SBCL and icl, pinned to the latest, for its tasks.
-  mise trust --quiet && mise use --pin conda:sbcl github:atgreen/icl
+  # The project's SBCL and icl, pinned to the latest, for its tasks; then its
+  # libraries, with that SBCL.
+  mise trust --quiet && mise use --pin conda:sbcl github:atgreen/icl \
+    && mise run deps
 }
 
 # vcs (jj and git) aliases

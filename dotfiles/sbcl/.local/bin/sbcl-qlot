@@ -1,0 +1,23 @@
+#!/bin/sh
+# sbcl, in a qlot project (the nearest .qlot/setup.lisp at or above the current
+# directory) with that project's Quicklisp instead of ~/.sbclrc's, so its
+# qlfile's libraries load; plain sbcl anywhere else. swank.nvim starts its Lisp
+# with this (nvim's lua/common_lisp.lua).
+dir=$PWD
+while [ ! -f "$dir/.qlot/setup.lisp" ]; do
+  [ "$dir" = / ] && exec sbcl "$@"
+  dir=$(dirname "$dir")
+done
+# SBCL's runtime options have to come before --load.
+runtime=
+while :; do
+  case ${1-} in
+    --noinform | --disable-ldb | --lose-on-corruption | --merge-core-pages | --no-merge-core-pages)
+      runtime="$runtime $1"
+      shift
+      ;;
+    *) break ;;
+  esac
+done
+# shellcheck disable=SC2086 # $runtime is those fixed words
+exec sbcl $runtime --no-userinit --load "$dir/.qlot/setup.lisp" "$@"

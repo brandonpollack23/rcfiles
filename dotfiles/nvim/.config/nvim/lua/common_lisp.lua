@@ -208,6 +208,57 @@ local function fix_project_loading()
   end
 end
 
+-- The qlot project (the directory with a qlfile) at or above dir, or nil.
+local function qlot_root(dir)
+  local qlfile = vim.fs.find("qlfile", { upward = true, path = dir, stop = vim.uv.os_homedir(), type = "file", limit = 1 })[1]
+  return qlfile and vim.fs.dirname(qlfile)
+end
+
+-- Whether root's .qlot/ is missing, or older than its qlfile or qlfile.lock.
+local function qlot_stale(root)
+  local function mtime(name)
+    local stat = vim.uv.fs_stat(root .. "/" .. name)
+    return stat and stat.mtime.sec
+  end
+  local setup = mtime(".qlot/setup.lisp")
+  return not setup or (mtime("qlfile") or 0) > setup or (mtime("qlfile.lock") or 0) > setup
+end
+
+-- In a qlot project, the Lisp swank.nvim starts (sbcl-qlot) uses its .qlot/,
+-- which only `qlot install` makes: after a clone, or a changed qlfile, runs
+-- that first, as the project's `mise run deps` does, then starts the Lisp.
+-- Not from sbcl-qlot itself, since a first install can outlast swank.nvim's
+-- 30 seconds of waiting for the Lisp.
+local function fix_qlot_install()
+  local client = require("swank.client")
+  local start = client.start_and_connect
+  local installing = false
+  function client.start_and_connect()
+    if installing then
+      return
+    end
+    local root = qlot_root(vim.fn.getcwd())
+    if root and vim.fn.executable("sbcl-qlot") == 0 then
+      vim.notify(
+        "swank.nvim: no sbcl-qlot on PATH (mise run stow sbcl), so the Lisp won't see " .. root .. "/.qlot/",
+        vim.log.levels.WARN
+      )
+    end
+    if not root or not qlot_stale(root) or vim.fn.executable("qlot") == 0 then
+      return start()
+    end
+    installing = true
+    vim.notify("swank.nvim: qlot install in " .. root .. "…", vim.log.levels.INFO)
+    vim.system({ "sh", "-c", "qlot install && touch .qlot/setup.lisp" }, { cwd = root }, vim.schedule_wrap(function(result)
+      installing = false
+      if result.code ~= 0 then
+        vim.notify("swank.nvim: qlot install failed\n" .. (result.stderr or ""), vim.log.levels.ERROR)
+      end
+      start()
+    end))
+  end
+end
+
 -- The text of the innermost list around the cursor, or nil outside one.
 local function current_form(buf)
   local node = vim.treesitter.get_node({ lang = "commonlisp" })
@@ -250,6 +301,7 @@ function M.setup(opts)
   fix_symbol_args()
   fix_locations()
   fix_project_loading()
+  fix_qlot_install()
   local attach = swank.attach
   swank.attach = function(buf)
     attach(buf)
@@ -263,7 +315,14 @@ M.spec = {
     "corigne/swank.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
     ft = "lisp",
-    opts = { leader = "<localleader>", ui = { repl = { position = "bottom", size = 20 } } },
+    opts = {
+      leader = "<localleader>",
+      ui = { repl = { position = "bottom", size = 20 } },
+      -- dotfiles/sbcl's sbcl-qlot: in a qlot project (qlinit makes them), the
+      -- Lisp uses its .qlot/, where its qlfile's libraries are, so loading
+      -- the project finds them.
+      autostart = { implementation = vim.fn.executable("sbcl-qlot") == 1 and "sbcl-qlot" or "sbcl" },
+    },
     config = function(_, opts)
       M.setup(opts)
     end,

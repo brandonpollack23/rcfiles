@@ -1,4 +1,4 @@
-# The tasks: mise run build | run | test | repl | clean (mise tasks lists them).
+# The tasks: mise run build | run | test | repl | deps | clean (mise tasks lists them).
 
 # SBCL from conda-forge and icl, which qlinit pinned to the latest when it made
 # the project (mise use --pin).
@@ -10,14 +10,24 @@
 CL_SOURCE_REGISTRY = "{{config_root}}/:"
 
 [vars]
-# SBCL with Quicklisp, but nothing else from ~/.sbclrc. Compiling shows the
-# warnings, not every file it compiles.
-sbcl = "sbcl --noinform --no-userinit --load ~/quicklisp/setup.lisp --eval '(setf *compile-verbose* nil)'"
-# Quicklisp downloads and loads the dependencies; ASDF then compiles the
-# project itself, every time, showing its warnings.
+# SBCL with the project's own Quicklisp, in .qlot/ (`mise run deps`), instead
+# of ~/.sbclrc's. Compiling shows the warnings, not every file it compiles.
+sbcl = "sbcl --noinform --no-userinit --load '{{config_root}}/.qlot/setup.lisp' --eval '(setf *compile-verbose* nil)'"
+# Quicklisp downloads and loads the dependencies, at the versions in
+# qlfile.lock; ASDF then compiles the project itself, every time, showing its
+# warnings.
 load_deps = """--eval '(ql:quickload (asdf:system-depends-on (asdf:find-system "(#| TMPL_VAR name |#)")) :silent t)'"""
 
+[tasks.deps]
+description = "Install the libraries, at qlfile.lock's versions, into .qlot/ (qlot install; the other tasks run it)"
+sources = ["qlfile", "qlfile.lock"]
+outputs = [".qlot/setup.lisp"]
+# qlot leaves setup.lisp alone when it's there, and mise reruns this while it's
+# older than the qlfile.
+run = "qlot install && touch .qlot/setup.lisp"
+
 [tasks.build]
+depends = ["deps"]
 description = "Build the release executable, bin/(#| TMPL_VAR name |#) (compressed, as this SBCL can)"
 sources = ["*.asd", "**/*.lisp"]
 outputs = ["bin/(#| TMPL_VAR name |#)"]
@@ -30,6 +40,7 @@ run = '''
 '''
 
 [tasks.run]
+depends = ["deps"]
 description = "Run main from source, compiled for debugging, into the debugger on an error (arguments after --)"
 run = '''
 {{vars.sbcl}} {{vars.load_deps}} \
@@ -41,6 +52,7 @@ run = '''
 '''
 
 [tasks.test]
+depends = ["deps"]
 description = "Run the FiveAM tests in tests/"
 run = '''
 {{vars.sbcl}} --non-interactive \
@@ -49,6 +61,7 @@ run = '''
 '''
 
 [tasks.repl]
+depends = ["deps"]
 description = "ICL with the project loaded"
 run = '''
 #!/usr/bin/env bash
@@ -83,7 +96,7 @@ icl --connect "127.0.0.1:$(cat "$tmp/port")"
 description = "Delete bin/ and the project's compiled files (in ASDF's cache)"
 run = '''
 rm -rf bin
-{{vars.sbcl}} --non-interactive \
+sbcl --noinform --no-userinit --non-interactive --eval '(require :asdf)' \
   --eval '(uiop:delete-directory-tree (asdf:apply-output-translations (uiop:getcwd))
             :validate (lambda (dir) (uiop:subpathp dir (uiop:xdg-cache-home)))
             :if-does-not-exist :ignore)'
