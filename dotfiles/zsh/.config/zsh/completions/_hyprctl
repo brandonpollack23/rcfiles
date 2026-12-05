@@ -1,0 +1,206 @@
+#compdef hyprctl
+# hyprctl comes with no completion for any shell. The commands are the ones
+# Hyprland 0.57 answers, which isn't quite what `hyprctl --help` lists: that
+# leaves out some (deprecated-config, submap, ...) and has some that only say
+# "unknown request" now (keyword, layouts, setprop). Options, dispatchers,
+# windows, keyboards and outputs are looked up as you complete, with jq.
+
+# The running Hyprland's JSON for a command, from the instance -i picked.
+function _hyprctl_json() { # <command...>
+  local -a instance
+  local picked=${opt_args[-i]:-${opt_args[--instance]}}
+  [[ -n $picked ]] && instance=( -i $picked )
+  _call_program hyprctl hyprctl $instance -j $@ 2>/dev/null
+}
+
+# Describes the "name<tab>description" lines on stdin.
+function _hyprctl_describe() { # <tag> <heading> [compadd options...]
+  local tag=$1 heading=$2 line
+  shift 2
+  local -a items
+  while IFS= read -r line; do
+    items+=( "${${line%%$'\t'*}//:/\\:}:${line#*$'\t'}" )
+  done
+  _describe -t $tag $heading items $@
+}
+
+function _hyprctl_instances() {
+  hyprctl instances -j 2>/dev/null \
+    | jq -r 'to_entries[] | "\(.key)\t\(.value.instance) (pid \(.value.pid))"' \
+    | _hyprctl_describe instances instance
+}
+
+# general.border_size, as in the Lua config, or general:border_size once a
+# colon is typed; hyprctl takes both.
+function _hyprctl_options() {
+  local separator=.
+  [[ $PREFIX == *:* ]] && separator=:
+  _hyprctl_json descriptions \
+    | jq -r --arg sep $separator '.[]
+        | "\(.name | gsub(":"; $sep))\t\(.current | tostring | .[:30]) -- \(.description | gsub("\\s+"; " "))"' \
+    | _hyprctl_describe config-options 'config option'
+}
+
+# `hyprctl dispatch` takes a Lua expression, e.g. 'hl.dsp.window.close()'. The
+# names come from the Lua stubs Hyprland installs. The match is quoted unless a
+# quote is already open; arguments, if any, go between the parentheses.
+function _hyprctl_dispatchers() {
+  local stubs=/usr/share/hypr/stubs/hl.meta.lua
+  [[ -r $stubs ]] || { _message 'Lua dispatcher, e.g. hl.dsp.window.close()'; return }
+  local -a names affixes=( -S '()' )
+  names=( ${(f)"$(awk '
+    /^---@class HL\.Dsp[A-Za-z]*Namespace/ {
+      space = $2; gsub(/^HL\.Dsp|Namespace$/, "", space)
+      space = space == "" ? "" : tolower(space) "."
+    }
+    /^---@field/ && space != "-" && $3 ~ /^fun\(/ { print "hl.dsp." space $2 }
+    /^local/ { space = "-" }
+    BEGIN { space = "-" }' $stubs)"} )
+  [[ -z $compstate[quote] ]] && affixes=( -P "'" -S "()'" )
+  local expl
+  _wanted dispatchers expl 'Lua dispatcher' compadd $affixes -a names
+}
+
+function _hyprctl_windows() {
+  { print -r -- $'activewindow\tthe focused window'
+    _hyprctl_json clients \
+      | jq -r '.[] | "address:\(.address)\t\(.class): \(.title | gsub("\\s+"; " "))"'
+  } | _hyprctl_describe windows window
+}
+
+function _hyprctl_keyboards() {
+  { print -l -r -- $'current\tthe main keyboard' $'all\tevery keyboard'
+    _hyprctl_json devices | jq -r '.keyboards[] | "\(.name)\t\(.active_keymap)"'
+  } | _hyprctl_describe keyboards keyboard
+}
+
+function _hyprctl_outputs() {
+  _hyprctl_json monitors all | jq -r '.[] | "\(.name)\t\(.description)"' \
+    | _hyprctl_describe outputs output
+}
+
+function _hyprctl_cursor_themes() {
+  local -a themes=( {~/.icons,~/.local/share/icons,/usr/share/icons}/*/cursors(N:h:t) )
+  local expl
+  _wanted themes expl 'cursor theme' compadd -a themes
+}
+
+function _hyprctl_commands() {
+  local -a commands=(
+    'activewindow:the active window and its properties'
+    'activeworkspace:the active workspace and its properties'
+    'animations:configured animations and beziers'
+    'binds:all registered binds'
+    'clients:all windows with their properties'
+    'configerrors:current config parsing errors'
+    'cursorpos:cursor position in global layout coordinates'
+    'decorations:decorations of a window'
+    'deprecated-config:deprecated config options in use'
+    'descriptions:every config option with its description, default and value'
+    'devices:connected keyboards, mice and other input devices'
+    'dismissnotify:dismiss all notifications, or up to an amount'
+    'dispatch:run a dispatcher'
+    'eval:run a Lua string'
+    'getoption:value of a config option'
+    'getprop:value of a window property'
+    'globalshortcuts:all global shortcuts'
+    'hyprpaper:send a request to hyprpaper'
+    'hyprsunset:send a request to hyprsunset'
+    'instances:running instances of Hyprland'
+    'kill:click a window to kill its app, Escape to cancel'
+    'layers:all layer surfaces'
+    'locked:whether the session is locked'
+    'monitors:active outputs with their properties'
+    'notify:send a notification through Hyprland'
+    'output:add or remove a virtual output'
+    'plugin:load, unload or list plugins'
+    'reload:reload the config'
+    'reloadshaders:reload the shaders'
+    'repl:interactive Lua, or run a Lua string and print the result'
+    'rollinglog:tail of the log (-f follows it)'
+    'setcursor:set the cursor theme and size'
+    'seterror:show an error bar until the config is reloaded'
+    'splash:the current splash'
+    'status:internal status information'
+    'submap:the current submap'
+    'switchxkblayout:switch the layout of a keyboard'
+    'systeminfo:system info (-c includes the config)'
+    'version:Hyprland version and build'
+    'workspacerules:all workspace rules'
+    'workspaces:all workspaces with their properties'
+  )
+  _describe -t commands 'hyprctl command' commands
+}
+
+local curcontext=$curcontext state state_descr line
+typeset -A opt_args
+
+_arguments -C -S \
+  '(- *)--help[show usage]' \
+  '-j[output JSON]' \
+  '-r[refresh state after the command]' \
+  '-a[include unmapped windows (clients)]' \
+  '(-c --config)'{-c,--config}'[include the config (systeminfo)]' \
+  '(-f --follow)'{-f,--follow}'[follow the log (rollinglog)]' \
+  '(-q --quiet)'{-q,--quiet}'[no output]' \
+  '(-i --instance)'{-i,--instance}'[use this instance]:instance:_hyprctl_instances' \
+  '--batch[run commands separated by ;]' \
+  '1:command:_hyprctl_commands' \
+  '*::argument:->args' && return
+
+[[ $state == args ]] || return 1
+curcontext="${curcontext%:*:*}:hyprctl-$words[1]:"
+
+case $words[1] in
+  decorations) _arguments '1:window:_hyprctl_windows' ;;
+  dismissnotify) _arguments '1:amount: ' ;;
+  dispatch) _arguments '1:dispatcher:_hyprctl_dispatchers' ;;
+  eval|repl) _message 'Lua code' ;;
+  getoption) _arguments '1:config option:_hyprctl_options' ;;
+  getprop)
+    _arguments '1:window:_hyprctl_windows' \
+      '2:property:(active_border_color allows_input animation border_size
+        decorate dim_around focus_on_activate force_rgbx idle_inhibit immediate
+        inactive_border_color keep_aspect_ratio max_size min_size
+        nearest_neighbor no_anim no_auto_hdr no_blur no_dim no_focus
+        no_follow_mouse no_glow no_max_size no_screen_share no_shadow
+        no_shortcuts_inhibit no_vrr no_wobble opacity opacity_fullscreen
+        opacity_fullscreen_override opacity_inactive opacity_inactive_override
+        opacity_override opaque persistent_size render_unfocused rounding
+        rounding_power scroll_mouse scroll_touchpad stay_focused
+        sync_fullscreen xray)'
+    ;;
+  hyprpaper) _arguments '1:request:(wallpaper)' '2:monitor,path[,fit mode]: ' ;;
+  hyprsunset)
+    _arguments '1:request:((temperature\:"blue light filter, in kelvin"
+      identity\:"no blue light filter" gamma\:"gamma, in percent"))' '2:value: '
+    ;;
+  monitors) _arguments '1:which:((all\:"inactive outputs too"))' ;;
+  notify)
+    _arguments \
+      '1:icon:((0\:warning 1\:info 2\:hint 3\:error 4\:confused 5\:ok 6\:"no icon"))' \
+      '2:time in milliseconds: ' '3:color, or 0 for the default: ' '*:message: '
+    ;;
+  output)
+    case $words[2]:$CURRENT in
+      create:3) _values backend auto headless wayland ;;
+      create:4) _message 'name for the output' ;;
+      remove:3) _hyprctl_outputs ;;
+      *) _arguments '1:action:((create\:"add a virtual output" remove\:"remove a virtual output"))' ;;
+    esac
+    ;;
+  plugin)
+    case $words[2]:$CURRENT in
+      (load|unload):3) _files -g '*.so' ;;
+      *) _arguments '1:request:((load\:"load a plugin" unload\:"unload a plugin" list\:"list loaded plugins"))' ;;
+    esac
+    ;;
+  reload) _arguments '1:scope:((config-only\:"leave the monitors alone" full-reset\:"start over with a new config manager"))' ;;
+  setcursor) _arguments '1:theme:_hyprctl_cursor_themes' '2:size:(24 32 48)' ;;
+  seterror) _arguments '1:color: ' '*:message: ' ;;
+  switchxkblayout)
+    _arguments '1:keyboard:_hyprctl_keyboards' \
+      '2:layout, or its index:((next\:"next layout" prev\:"previous layout"))'
+    ;;
+  *) _message 'no more arguments' ;;
+esac

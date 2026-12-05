@@ -64,6 +64,8 @@ ANTIDOTE_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/antidote
 if [[ ! -d $ANTIDOTE_DIR ]]; then
     git clone --depth=1 https://github.com/mattmc3/antidote.git "$ANTIDOTE_DIR"
 fi
+# My own completions (hyprctl); before antidote load, which runs compinit.
+fpath=(~/.config/zsh/completions $fpath)
 zstyle ':antidote:bundle' use-friendly-names 'yes'
 source $ANTIDOTE_DIR/antidote.zsh
 antidote load
