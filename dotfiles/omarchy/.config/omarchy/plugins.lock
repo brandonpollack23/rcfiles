@@ -2,7 +2,7 @@
 # `mise run plugins-lock`; run it after `omarchy plugin add`, `update` or
 # `remove`. `mise run plugins` clones any that are missing at these commits.
 bobbynicholas.omaland https://github.com/bobby-nicholas/omaland.git 22e736a9c3bb76ac79b52cdf7a576ae91459ead9
-brandonpollack23.beautiful-workspace-bar https://github.com/brandonpollack23/omarchy-beautiful-workspace-bar.git a083b0414a265e59319065c10d78ce09d950da70
+brandonpollack23.beautiful-workspace-bar https://github.com/brandonpollack23/omarchy-beautiful-workspace-bar.git a305a3d23eddffa43146cd17b11e268fb4d58cb8
 brpol.notifications https://github.com/brandonpollack23/omarchy-notifications.git f02116fcafba77a7e7a3388c599ff773cfa1ed5e
 com.omastorm.radar git@github.com:brandonpollack23/omastorm.git e3c07ef8594076355fd7b792b5a913c33282a8e4
 costafot.markets https://github.com/costafot/omarchy-markets b0b9dfc8aeaca027ded2bd678c38ffe75a6d7211
