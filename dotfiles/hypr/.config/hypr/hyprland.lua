@@ -80,3 +80,16 @@ if app_files then
   end
   app_files:close()
 end
+
+-- The last-session plugin's omarchy-system goes ahead of Omarchy's on PATH, so
+-- every logout, reboot and shutdown lets Chrome quit whole first, also the
+-- reboot `omarchy update` offers, which skips the menu's rows. After Omarchy's
+-- defaults, which put their own bin first on each load; does nothing without
+-- the plugin. From `omarchy-last-session hyprland`.
+do
+  local shim = os.getenv("HOME") .. "/.config/omarchy/plugins/io.github.asmyshlyaev177.last-session/shim"
+  local put_first = loadfile(shim .. "/path.lua")
+  if put_first then
+    put_first(shim)
+  end
+end
