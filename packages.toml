@@ -95,7 +95,7 @@ bitwarden-cli = { desc = "Bitwarden password manager CLI (bw)" }
 tailscale = { desc = "Mesh VPN (tailscale and tailscaled)" }
 base-devel = { brew = false, desc = "Compiler, make and friends for building AUR and native packages" }
 gloview = { arch = "gloview-git", brew = false, desc = "Mission Control-style overview plugin for Hyprland (hyprland.lua loads it)" }
-hyprfocus = { arch = "hyprland-plugin-hyprfocus", brew = false, desc = "Hyprland plugin that animates the window taking focus (hyprland.lua loads it)" }
+hyprfocus = { arch = "hyprfocus-hyprland-0.57.2-and-up", brew = false, desc = "Hyprland plugin that animates the window taking focus (hyprland.lua loads it)" }
 
 [packages.mac]
 bash = { desc = "A current Bash (macOS ships 3.2)" }
@@ -227,7 +227,6 @@ wireguard = { mas = 1451685025, arch = "wireguard-tools", desc = "VPN" }
 private-internet-access = { cask = true, arch = "piavpn-bin", desc = "Private Internet Access VPN client" }
 kdeconnect = { mas = false, desc = "Linux phone control and connect utlility" }
 okular = { brew = false, desc = "KDE's document viewer, the default for PDFs instead of Omarchy's Evince (xdg-mime)" }
-strata = { brew = false, desc = "Keyboard-first file manager, from Omarchy's repo (SUPER + E, hypr/bindings.lua)" }
 fcitx5-mozc = { brew = false, desc = "Japanese input for fcitx5, Omarchy's input method; ALT + SHIFT toggles it (hypr/input.lua)" }
 
 [packages.communication]

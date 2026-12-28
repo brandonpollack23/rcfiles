@@ -1,12 +1,13 @@
 -- Change the default Omarchy look'n'feel.
 
--- Master is the default layout, with the master window centered and half the
+-- Dwindle is the default layout, except on an ultrawide monitor, where
+-- layouts.lua makes it master, with the master window centered and half the
 -- screen wide even when it has no slaves yet. SUPER + ALT + L cycles a workspace
--- through master, dwindle and scrolling (see bindings.lua).
+-- through these and more (see layouts.lua).
 -- https://wiki.hypr.land/Configuring/Layouts/Master-Layout/
 hl.config({
   general = {
-    layout = "master",
+    layout = "dwindle",
   },
 
   master = {
@@ -118,7 +119,7 @@ hl.config({
 -- config and then rereads it, so this sees the plugin on that second pass.
 -- Only keyboard focus changes, since focus follows the mouse and every window
 -- the pointer crosses would bump too.
--- https://github.com/hyprwm/hyprland-plugins/tree/main/hyprfocus
+-- https://github.com/brandonpollack23/hyprfocus
 -- pairs, not ipairs: omarchy-menu-keybindings runs this config against a stub
 -- hl whose every lookup is non-nil, and ipairs over that never ends, which
 -- hung the keybindings menu.
@@ -135,17 +136,21 @@ if plugin_loaded("hyprfocus") then
   hl.config({
     plugin = {
       hyprfocus = {
-        keyboard_focus_animation = "slide",
+        enabled = true,
+        focus_animation = "slide",
         mouse_focus_animation = "none",
-        slide_height = 8,
+        -- A quick rise, then the drop back, which matches Omarchy's windows
+        -- animation.
+        slide = {
+          slide_height = 8,
+          in_bezier = "easeOutQuint",
+          in_speed = 1.5,
+          out_bezier = "easeOutQuint",
+          out_speed = 3.79,
+        },
       },
     },
   })
-
-  -- A quick rise, then the drop back. The window keeps hyprfocusOut for its
-  -- next moves too, so that one matches Omarchy's windows animation.
-  hl.animation({ leaf = "hyprfocusIn", enabled = true, speed = 1.5, bezier = "easeOutQuint" })
-  hl.animation({ leaf = "hyprfocusOut", enabled = true, speed = 3.79, bezier = "easeOutQuint" })
 end
 
 -- https://wiki.hypr.land/Configuring/Basics/Variables/#animations

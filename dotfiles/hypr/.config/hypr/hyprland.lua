@@ -1,7 +1,15 @@
 -- Learn how to configure Hyprland: https://wiki.hypr.land/Configuring/Start/
 
--- Omarchy's bootstrap keeps path setup out of this user config.
-dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
+-- Omarchy's bootstrap keeps path setup out of this user config. Without
+-- Omarchy, without_omarchy.lua fills in for it and its defaults.
+local bootstrap = (os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua"
+local omarchy = io.open(bootstrap)
+if omarchy then
+  omarchy:close()
+  dofile(bootstrap)
+else
+  dofile((os.getenv("HOME") or "") .. "/.config/hypr/without_omarchy.lua")
+end
 
 -- Disable all Omarchy default bindings. Add your own in hypr/bindings.lua.
 -- omarchy_default_bindings = false
@@ -9,6 +17,25 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- Or disable only bindings for Omarchy's preinstalled apps/web apps while
 -- keeping core window-manager bindings:
 -- omarchy_preinstalled_bindings = false
+
+-- No minimize button on the titlebars: a minimized window goes to a hidden
+-- workspace only the dock brings it back from, and I keep the dock hidden and
+-- use the scratchpad. Omarchy has no setting for its titlebar buttons, so skip
+-- that one as its defaults add them. The plugin isn't there on the first pass;
+-- loading it rereads the config, and this sees it then.
+if hl.plugin.hyprbars then
+  local add_button = hl.plugin.hyprbars.add_button
+  hl.plugin.hyprbars.add_button = function(button)
+    if button.shape ~= "minimize" then
+      return add_button(button)
+    end
+  end
+end
+
+-- Plain workspace numbers instead of Omarchy's block of ten per monitor.
+package.preload["default.hypr.monitor-workspaces"] = function()
+  return require("hypr.numbering")
+end
 
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
@@ -22,12 +49,13 @@ if gloview then
   hl.plugin.load("/usr/lib/gloview.so")
 end
 
--- hyprfocus (hyprland-plugin-hyprfocus from the AUR) animates the window
--- taking focus; looknfeel.lua sets it up. Also only where it's installed.
-local hyprfocus = io.open("/usr/lib/libhyprfocus.so")
+-- hyprfocus (hyprfocus-hyprland-0.57.2-and-up from the AUR) animates the window
+-- taking focus; looknfeel.lua sets it up. Also only where it's installed, and it
+-- has to be rebuilt after every Hyprland update.
+local hyprfocus = io.open("/usr/lib/hyprfocus.so")
 if hyprfocus then
   hyprfocus:close()
-  hl.plugin.load("/usr/lib/libhyprfocus.so")
+  hl.plugin.load("/usr/lib/hyprfocus.so")
 end
 
 -- Put your personal overrides in these files. They're loaded after Omarchy's
@@ -51,6 +79,18 @@ local function apply_sunshine_monitors()
 end
 apply_sunshine_monitors()
 hl.on("monitor.added", apply_sunshine_monitors)
+
+-- The bar's full layout only fits the ultrawide, so bar-fit (in the omarchy
+-- dotfiles) switches a few widgets to shorter readouts on a narrower monitor
+-- and back. Run on every monitor change, and at start for the monitor the
+-- session came up on; it does nothing when the bar already fits.
+local function fit_bar()
+  hl.exec_cmd((os.getenv("HOME") or "") .. "/.local/bin/bar-fit")
+end
+hl.on("hyprland.start", fit_bar)
+hl.on("monitor.added", fit_bar)
+hl.on("monitor.removed", fit_bar)
+hl.on("monitor.layout_changed", fit_bar)
 require("hypr.input")
 require("hypr.bindings")
 require("hypr.looknfeel")

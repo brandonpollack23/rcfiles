@@ -53,7 +53,7 @@ o.bind("SUPER + SHIFT + TAB", "Previous window in group", hl.dsp.group.prev())
 -- makes it; a locked group's tabs and border turn red (looknfeel.lua). It was
 -- Signal.
 hl.unbind("SUPER + SHIFT + G")
-o.bind("SUPER + SHIFT + G", "Toggle group lock", hl.dsp.group.lock_active())
+o.bind("SUPER + SHIFT + G", "Toggle group lock", hl.dsp.group.lock())
 
 -- SUPER + CTRL + G enters the "group" submap, shown on the bar in the locked
 -- group red (the brandonpollack23.submap widget), until ESCAPE or ENTER:
@@ -135,7 +135,7 @@ o.bind("SUPER + CTRL + RIGHT", "Next workspace", function()
   require("hypr.workspaces").step(1)
 end)
 
--- Cycle the workspace through focus, work/reference, dwindle, work
+-- Cycle the workspace through ultrawide focus, work/reference, dwindle, work
 -- stack/reference and scrolling (layouts.lua) instead of Omarchy's
 -- dwindle/scrolling/floating toggle. Omarchy 4.5 binds that toggle to
 -- SUPER + L (replaced above by focus right) and, backwards, to SUPER + ALT + L,
@@ -154,14 +154,13 @@ local function foot(app, command)
   return "uwsm-app -- foot --app-id=org.omarchy." .. app .. " " .. command
 end
 
--- Strata (packages.toml) for the file manager instead of Nautilus, on
--- SUPER + E, and on SUPER + ALT + E in the focused terminal's directory, as
--- nautilus-cwd does. Omarchy's SUPER + SHIFT + F and SUPER + ALT + SHIFT + F
--- are gone.
+-- Omarchy's file manager (Folio) on SUPER + E, and on SUPER + ALT + E in the
+-- focused terminal's directory, instead of SUPER + SHIFT + F and
+-- SUPER + ALT + SHIFT + F.
 hl.unbind("SUPER + SHIFT + F")
 hl.unbind("SUPER + ALT + SHIFT + F")
-o.bind("SUPER + E", "File manager", { launch = "strata" })
-o.bind("SUPER + ALT + E", "File manager (cwd)", 'uwsm-app -- strata "$(omarchy-cmd-terminal-cwd)"')
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
+o.bind("SUPER + ALT + E", "File manager (cwd)", { omarchy = "files-cwd" })
 
 -- Omarchy's btop and music TUI in foot too. omarchy-launch-or-focus runs its
 -- command under setsid itself.
@@ -201,6 +200,10 @@ o.bind("SUPER + SHIFT + SEMICOLON", "Emojis", "omarchy-shell shell toggle omarch
 hl.unbind("SUPER + SHIFT + code:13")
 o.bind("SUPER + SHIFT + code:13", "Name workspace", "hypr-workspace-menu rename")
 o.bind("SUPER + D", "Go to a picked workspace", "hypr-workspace-menu go")
+-- Omarchy 4.6 minimizes to the dock on SUPER + M. Left bound, both run: the
+-- window is hidden and the menu then moves the next one. I use the scratchpad
+-- instead; hyprland.lua drops the titlebars' minimize button.
+hl.unbind("SUPER + M")
 o.bind("SUPER + M", "Move window to a picked workspace", "hypr-workspace-menu move")
 o.bind("SUPER + ALT + M", "Move window silently to a picked workspace", "hypr-workspace-menu move silent")
 -- SUPER + N makes a named workspace where you pick, the end first, and SUPER +
@@ -265,7 +268,7 @@ o.bind("SUPER + CTRL + ALT + W", "Toggle weather", "omarchy-shell shell toggle i
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
-  o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
 end
 

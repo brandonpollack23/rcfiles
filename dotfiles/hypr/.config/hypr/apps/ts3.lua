@@ -11,3 +11,6 @@
 local ptt = (os.getenv("HOME") or "") .. "/.config/hypr/apps/ts3-ptt.sh"
 
 o.bind_hold("mouse:276", "TeamSpeak 3: talk", ptt .. " on", "TeamSpeak 3: stop talking", ptt .. " off")
+
+-- Nor does TS3 take focus by asking for it (see games.lua).
+o.window("^TeamSpeak 3$", { focus_on_activate = false })
