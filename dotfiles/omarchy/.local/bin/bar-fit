@@ -1,0 +1,82 @@
+#!/bin/bash
+
+# Fit the Omarchy bar to the monitor it is on.
+#
+# The bar has one layout for every monitor, and the full one only fits an
+# ultrawide: on a 2560 px monitor the hardware readout runs under the tray.
+# So ~/.config/omarchy/bar-profiles.json names the widget settings that differ
+# by width, as { profile: { widget id: { setting: value } } }, and this merges
+# the right profile's settings into the widgets with those ids in shell.json,
+# which the shell reloads on save. Everything else about the layout is left
+# alone, so widgets added, moved or removed in the bar carry over to both.
+#
+# "section" isn't a setting but the bar section the widget belongs in. The
+# clock is held in the middle, so what hangs off its right side (centerEnd) can
+# only make room by crossing to its left (centerBegin). A widget already in its
+# section stays where it is; the others go in on the side next to the clock, in
+# the order the profile has them.
+#
+# The profile is "wide" when the narrowest enabled monitor is at least
+# wideMinWidth logical pixels across, "narrow" otherwise: the narrowest,
+# because every monitor draws the same bar. hyprland.lua runs this whenever
+# the monitors change.
+#
+# Usage: bar-fit [auto|<profile>]
+
+set -euo pipefail
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy"
+profiles="$config/bar-profiles.json"
+shell="$config/shell.json"
+profile="${1:-auto}"
+
+if [[ $profile == -h || $profile == --help ]]; then
+  sed -n '3,25s/^# \{0,1\}//p' "$0"
+  exit 0
+fi
+
+# Monitor events come in bursts (added, then layout changed), and each run
+# should see the monitors as they are once the one before it has written.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/bar-fit.lock"
+flock 9
+
+if [[ $profile == auto ]]; then
+  width=$(hyprctl monitors -j | jq '
+    [.[] | select(.disabled != true)
+         | (if .transform % 2 == 1 then .height else .width end) / .scale]
+    | min // 0 | floor')
+  # No monitor at all (unplugged, or asleep): keep the bar as it is.
+  ((width > 0)) || exit 0
+  if ((width >= $(jq '.wideMinWidth' "$profiles"))); then
+    profile=wide
+  else
+    profile=narrow
+  fi
+fi
+
+fitted=$(jq -S --arg profile "$profile" --slurpfile profiles "$profiles" '
+  ($profiles[0].profiles[$profile] // error("no bar profile named " + $profile)) as $settings
+  | .bar.layout |= map_values(map(. + ($settings[.id] // {} | del(.section))))
+  | reduce ($settings | to_entries | map(select(.value.section)) | group_by(.value.section)[]) as $group (.;
+      $group[0].value.section as $section
+      | [$group[].key] as $ids
+      | .bar.layout as $layout
+      | [$ids[] as $id | $layout | del(.[$section]) | .[][] | select(.id == $id)] as $moving
+      | .bar.layout |= with_entries(if .key == $section then . else .value |= map(select(.id | IN($ids[]) | not)) end)
+      | .bar.layout[$section] |= (if $section == "centerEnd" then $moving + . else . + $moving end))' "$shell")
+
+if [[ $fitted == "$(<"$shell")" ]]; then
+  echo "bar already fits: $profile"
+else
+  # Moved into place whole, as omarchy-shell-config does it: written in place,
+  # the shell can read it half done, and falls back to Omarchy's default bar.
+  # shell.json is reached through a stow link, so the real file is replaced.
+  target=$(readlink -f "$shell")
+  tmp=$(mktemp "$target.XXXXXX")
+  trap 'rm -f "$tmp"' EXIT
+  printf '%s\n' "$fitted" >"$tmp"
+  mv "$tmp" "$target"
+  # For a shell that lost track of the file with the old one.
+  omarchy-shell -q shell reloadConfig >/dev/null 2>&1 || true
+  echo "bar fitted: $profile"
+fi

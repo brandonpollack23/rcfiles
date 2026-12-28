@@ -14,9 +14,7 @@
         {
           "alwaysShow": true,
           "id": "omarchy.indicators"
-        }
-      ],
-      "centerEnd": [
+        },
         {
           "cities": [
             {
@@ -48,13 +46,15 @@
         },
         {
           "id": "com.omastorm.radar"
-        },
+        }
+      ],
+      "centerEnd": [
         {
           "id": "omarchy.system-update"
         },
         {
           "id": "costafot.markets",
-          "stripShowPrice": true
+          "stripShowPrice": false
         },
         {
           "id": "omarchy.spacer",
@@ -65,7 +65,7 @@
         },
         {
           "id": "meviusisback.hw-monitor",
-          "mode": "labels",
+          "mode": "icons",
           "ramFormat": "used/total",
           "tempFormat": "degree",
           "topProcSort": "ram"
@@ -77,7 +77,10 @@
         },
         {
           "id": "brandonpollack23.beautiful-workspace-bar",
-          "previewSize": 320
+          "layoutCycleLua": "require('hypr.layouts').cycle()",
+          "layoutLua": "require('hypr.layouts').status()",
+          "previewSize": 320,
+          "renumberLua": "require('hypr.workspaces').renumber({from}, {to})"
         }
       ],
       "right": [
@@ -140,6 +143,9 @@
           "id": "omarchy.monitor"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.audio"
         },
         {
@@ -163,6 +169,10 @@
     "omarchy.notifications",
     "omarchy.lock"
   ],
+  "dock": {
+    "position": "right",
+    "visibility": "off"
+  },
   "idle": {
     "lock": 900,
     "screensaver": 600
@@ -183,6 +193,9 @@
       "id": "io.github.sirjul1337.lock-explorer",
       "openAs": "full",
       "unlock": "fade"
+    },
+    {
+      "id": "io.voxtype.settings"
     }
   ],
   "version": 1

@@ -1,0 +1,19 @@
+{
+  "wideMinWidth": 3000,
+  "profiles": {
+    "wide": {
+      "omarchy.elsewhen": { "section": "centerEnd" },
+      "io.github.guiestrela.weather": { "section": "centerEnd" },
+      "com.omastorm.radar": { "section": "centerEnd" },
+      "costafot.markets": { "stripShowPrice": true },
+      "meviusisback.hw-monitor": { "mode": "labels" }
+    },
+    "narrow": {
+      "omarchy.elsewhen": { "section": "centerBegin" },
+      "io.github.guiestrela.weather": { "section": "centerBegin" },
+      "com.omastorm.radar": { "section": "centerBegin" },
+      "costafot.markets": { "stripShowPrice": false },
+      "meviusisback.hw-monitor": { "mode": "icons" }
+    }
+  }
+}
