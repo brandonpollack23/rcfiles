@@ -1,0 +1,173 @@
+#!/usr/bin/env -S amber run --target bash-3.2 --
+//MISE alias="plugins-update"
+//MISE description="Check the Omarchy shell plugins cloned from git for updates, offer to open what changed in the browser, and update all or the ones picked, and plugins.lock with them"
+
+import { env_var_get, echo_error, echo_success, echo_warning } from "std/env"
+import { array_contains } from "std/array"
+import { join, split_lines } from "std/text"
+import { is_interactive, quoted, run } from "./lib/run.ab"
+import { xdg_config_home } from "./lib/paths.ab"
+import { is_omarchy } from "./lib/os.ab"
+import { git_plugins, compare_url } from "./lib/omarchy_plugins.ab"
+
+const ALL = "Update all"
+const OPEN = "Open what changed in the browser"
+const PICK = "Choose which to update"
+const SKIP = "Skip"
+
+// Fetches every plugin in `dir` at once, and returns the ids that failed.
+fun fetch_plugins(dir: Text): [Text] {
+    // Fail rather than ask for a password or passphrase.
+    trust $ export GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -oBatchMode=yes" $
+    const unreachable = trust $ cd "{dir}" && for g in */.git; do (git -C "\$\{g%/.git}" fetch --quiet origin HEAD 2>/dev/null || echo "\$\{g%/.git}") & done; wait $
+    return split_lines(unreachable)
+}
+
+// Whether commit `old` is `new` or one of its ancestors, in the repo `path`.
+fun is_ancestor(path: Text, old: Text, new: Text): Bool {
+    trust $ git -C "{path}" merge-base --is-ancestor "{old}" "{new}" $
+    return status() == 0
+}
+
+// Which of `ids` to update: all of them, the ones left checked, or none.
+fun choose_plugins(ids: [Text], urls: [Text]): [Text] {
+    const count = len(ids)
+    loop {
+        const choice = $ gum choose --header "Update {count} shell plugin(s)?" "{ALL}" "{OPEN}" "{PICK}" "{SKIP}" $ failed {
+            return [Text]
+        }
+        if {
+            choice == ALL {
+                return ids
+            }
+            choice == OPEN {
+                let command = "omarchy launch browser"
+                for url in urls {
+                    command += " " + quoted(url)
+                }
+                run(command) failed {
+                    echo_warning("Couldn't open the browser; the links are above.")
+                }
+            }
+            choice == PICK {
+                const checked = join(ids, ",")
+                const listed = join(ids, " ")
+                // Esc goes back to the menu.
+                let back = false
+                const picked = $ eval "gum choose --no-limit --header 'Press x to uncheck the ones to leave as they are' --selected '{checked}' {listed}" $ failed {
+                    back = true
+                }
+                if not back {
+                    return split_lines(picked)
+                }
+            }
+            else {
+                return [Text]
+            }
+        }
+    }
+}
+
+// Fast-forwards the plugin at `path` from `old` to `new`, the commit that was
+// shown, where `omarchy plugin update` would take whatever is newest by now.
+// Goes back if Omarchy finds the new one invalid. --keep, unlike --hard,
+// leaves local changes alone.
+fun update_plugin(path: Text, old: Text, new: Text): Bool {
+    $ git -C "{path}" merge --quiet --ff-only "{new}" $ failed {
+        return false
+    }
+    $ omarchy plugin validate "{path}" $ failed {
+        trust $ git -C "{path}" reset --quiet --keep "{old}" $
+        return false
+    }
+    return true
+}
+
+main {
+    if not is_omarchy() {
+        exit(0)
+    }
+    const dir = "{xdg_config_home()}/omarchy/plugins"
+    const plugins = git_plugins(dir)?
+    const total = len(plugins)
+    if total == 0 {
+        exit(0)
+    }
+    echo("Checking {total} Omarchy shell plugins for updates...")
+    const unreachable = fetch_plugins(dir)
+
+    let ids = [Text]
+    let olds = [Text]
+    let news = [Text]
+    let urls = [Text]
+    for id in plugins {
+        const path = "{dir}/{id}"
+        if array_contains(unreachable, id) {
+            echo_warning("{id}: couldn't fetch it, so it's left as is")
+        } else {
+            const old = $ git -C "{path}" rev-parse HEAD $?
+            const new = $ git -C "{path}" rev-parse FETCH_HEAD $?
+            const ahead = is_ancestor(path, new, old)
+            const behind = is_ancestor(path, old, new)
+            if {
+                ahead {
+                    // Up to date, or with commits of its own on top.
+                }
+                behind {
+                    const remote = $ git -C "{path}" remote get-url origin $?
+                    const commits = $ git -C "{path}" rev-list --count "{old}..{new}" $?
+                    const url = compare_url(remote, old, new)
+                    ids += [id]
+                    olds += [old]
+                    news += [new]
+                    urls += [url]
+                    echo("  {id}: {commits} new commit(s)")
+                    echo("    {url}")
+                }
+                else {
+                    echo_warning("{id}: has commits of its own and new ones upstream; merge it by hand in {path}")
+                }
+            }
+        }
+    }
+
+    const pending = len(ids)
+    if pending == 0 {
+        echo("No updates to install.")
+        $ mise run plugins-lock $?
+        exit(0)
+    }
+    // `omarchy update -y` promises not to ask anything.
+    const unattended = trust env_var_get("OMARCHY_UPDATE_UNATTENDED")
+    if unattended != "" or not is_interactive() {
+        echo("To review and install them: mise run plugins-update")
+        exit(0)
+    }
+
+    const chosen = choose_plugins(ids, urls)
+    const chosen_count = len(chosen)
+    if chosen_count == 0 {
+        echo("No plugins updated.")
+        exit(0)
+    }
+    let bad = [Text]
+    for i, id in ids {
+        if array_contains(chosen, id) {
+            const updated = update_plugin("{dir}/{id}", olds[i], news[i])
+            if updated {
+                echo("Updated {id}")
+            } else {
+                bad += [id]
+            }
+        }
+    }
+    trust $ omarchy-shell shell reloadPlugins >/dev/null 2>&1 $
+    $ mise run plugins-lock $?
+
+    const bad_count = len(bad)
+    if bad_count > 0 {
+        const names = join(bad, " ")
+        echo_error("plugins-update: left as they were (see the errors above): {names}", 1)
+    }
+    echo_success("plugins-update: updated {chosen_count} plugin(s)")
+}

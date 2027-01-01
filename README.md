@@ -79,7 +79,8 @@ mise run check [pkg…]         # dry run: what would be linked, and conflicts
 mise run unstow <pkg…>        # remove a package's links
 mise run add <pkg> <path…>    # move files from $HOME into a package and link them back
 mise run adopt <pkg…>         # stow over existing files, pulling them into the repo
-mise run update               # update zsh, tmux and neovim plugins
+mise run update               # update zsh, tmux, neovim and Omarchy shell plugins
+mise run plugins-update       # only the Omarchy shell plugins: see what's new, pick, update plugins.lock
 mise run default-apps --save  # keep the default apps as they are now (after picking one)
 mise run secrets              # edit secrets.sops.env
 mise run lint                 # amber check on every script (after editing one)
@@ -99,7 +100,9 @@ compiler quirks to know about when editing them.
 - **Plugins** have no submodules or vendored copies. zsh plugins are listed in
   `dotfiles/zsh/.zsh_plugins.txt` (antidote; OMZ plugins via use-omz), tmux
   plugins in `.config/tmux/tmux.conf` (tpm), neovim plugins in `lua/plugins/` (pinned by
-  `lazy-lock.json`). Completions come from plugins, system packages, or
+  `lazy-lock.json`), Omarchy shell plugins in `plugins.lock`, which
+  `plugins-update` keeps current (an Omarchy post-update hook runs it at the
+  end of `omarchy update`). Completions come from plugins, system packages, or
   `lazy_completion` in the zshrc.
 - **Prompt** is [starship](https://starship.rs) plus
   [starship-jj](https://gitlab.com/lanastara/starship-jj) for jj repos

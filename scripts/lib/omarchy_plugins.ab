@@ -1,7 +1,37 @@
-// plugins.lock, the Omarchy shell plugins cloned from git and the commit
-// each is pinned to. Not executable, so mise doesn't list it as a task.
+// The Omarchy shell plugins cloned from git, and plugins.lock, which has the
+// commit each is pinned to. Not executable, so mise doesn't list it as a task.
 
+import { dir_exists } from "std/fs"
 import { split_lines, split_words, starts_with, trim, join } from "std/text"
+
+// The plugins in `dir` that are git checkouts, by id (their directory's name).
+pub fun git_plugins(dir: Text): [Text]? {
+    if not dir_exists(dir) {
+        return [Text]
+    }
+    const found = $ cd "{dir}" && for g in */.git; do if [ -e "\$g" ]; then echo "\$\{g%/.git}"; fi; done $?
+    return split_lines(found)
+}
+
+// The web page of the repo at git URL `remote`.
+pub fun web_url(remote: Text): Text {
+    return trust $ printf '%s' "{remote}" | sed -E 's#^ssh://(git@)?#https://#; s#^git@([^:/]+):#https://\\1/#; s#/\$##; s#[.]git\$##' $
+}
+
+// The page with the commits and diff from `old` to `new`, or the repo's own
+// page on a host whose compare URLs we don't know.
+pub fun compare_url(remote: Text, old: Text, new: Text): Text {
+    const web = web_url(remote)
+    if {
+        starts_with(web, "https://github.com/") {
+            return "{web}/compare/{old}...{new}"
+        }
+        starts_with(web, "https://gitlab.com/") {
+            return "{web}/-/compare/{old}...{new}"
+        }
+    }
+    return web
+}
 
 // The lines of a plugins.lock that aren't blank or a # comment, trimmed.
 pub fun lock_entries(text: Text): [Text] {

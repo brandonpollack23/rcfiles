@@ -2,20 +2,10 @@
 //MISE alias="plugins-lock"
 //MISE description="Write the Omarchy shell plugins cloned from git into plugins.lock, and keep their checkouts out of the repo"
 
-import { dir_exists, dir_create, file_write } from "std/fs"
-import { split_lines } from "std/text"
+import { dir_create, file_write } from "std/fs"
 import { repo_root } from "./lib/run.ab"
 import { xdg_config_home } from "./lib/paths.ab"
-import { lock_text, ignore_text } from "./lib/omarchy_plugins.ab"
-
-// The plugins in `dir` that are git checkouts, by id (their directory's name).
-fun git_plugins(dir: Text): [Text]? {
-    if not dir_exists(dir) {
-        return [Text]
-    }
-    const found = $ cd "{dir}" && for g in */.git; do if [ -e "\$g" ]; then echo "\$\{g%/.git}"; fi; done $?
-    return split_lines(found)
-}
+import { git_plugins, lock_text, ignore_text } from "./lib/omarchy_plugins.ab"
 
 main {
     const dir = "{xdg_config_home()}/omarchy/plugins"

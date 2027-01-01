@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# Check the shell plugins for updates at the end of `omarchy update`, asking
+# which to install. The task is scripts/plugins-update.ab in rcfiles, which
+# this directory is linked from.
+
+repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 1
+mise -C "$repo" run plugins-update

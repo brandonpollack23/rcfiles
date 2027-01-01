@@ -1,5 +1,5 @@
 import { assert, assert_eq } from "std/test"
-import { lock_entries, is_lock_entry, lock_text, ignore_text } from "../omarchy_plugins.ab"
+import { lock_entries, is_lock_entry, lock_text, ignore_text, web_url, compare_url } from "../omarchy_plugins.ab"
 
 test "lock_entries skips blank lines and comments" {
     const text = "# id url commit\n\n  a.b https://x/a.git 123  \n# c.d https://x/c.git 456\ne.f https://x/e.git 789"
@@ -26,4 +26,17 @@ test "lock_text reads back as the entries it was given" {
 
 test "ignore_text ignores each plugin's directory" {
     assert_eq(ignore_text(["a.b", "c.d"]), "# Written by `mise run plugins-lock`: the plugins in plugins.lock.\n/a.b/\n/c.d/\n")?
+}
+
+test "web_url turns git remotes into https pages" {
+    assert_eq(web_url("https://github.com/a/b.git"), "https://github.com/a/b")?
+    assert_eq(web_url("https://github.com/a/b"), "https://github.com/a/b")?
+    assert_eq(web_url("git@github.com:a/b.git"), "https://github.com/a/b")?
+    assert_eq(web_url("ssh://git@gitlab.com/a/b.git"), "https://gitlab.com/a/b")?
+}
+
+test "compare_url shows what changed between two commits" {
+    assert_eq(compare_url("git@github.com:a/b.git", "111", "222"), "https://github.com/a/b/compare/111...222")?
+    assert_eq(compare_url("https://gitlab.com/a/b.git", "111", "222"), "https://gitlab.com/a/b/-/compare/111...222")?
+    assert_eq(compare_url("https://git.example.org/a/b.git", "111", "222"), "https://git.example.org/a/b")?
 }
