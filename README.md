@@ -61,7 +61,7 @@ them, or pull them into the repo with `mise run adopt <package>`.
 | `docs/`               | reference notes (ANSI escapes, Linux/SSH/nmap/fio tips)           |
 | `.sops.yaml`, `*.sops.*`, `.sops-master.key.age` | encrypted secrets (see below)          |
 
-Packages: `claude`, `ghostty`, `git`, `iex`, `jj`, `nvim` (LazyVim), `starship`,
+Packages: `claude`, `ghostty`, `git`, `iex`, `jj`, `nvim` (LazyVim), `rex`, `starship`,
 `systemd`, `tmux`, `xcompose`, `zsh`, and for [Omarchy](https://omarchy.org)
 `hypr` (Hyprland's Lua config) and `omarchy` (`~/.config/omarchy`: the bar,
 menu, themes, hooks, branding), and `sunshine` (the streaming apps: "Desktop"
