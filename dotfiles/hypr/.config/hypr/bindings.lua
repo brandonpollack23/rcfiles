@@ -147,7 +147,7 @@ o.bind("SUPER + ALT + L", "Cycle workspace layout", function()
   require("hypr.layouts").cycle()
 end)
 
--- TUIs open in foot rather than the default terminal (ghostty), with the app
+-- TUIs open in foot rather than the default terminal (Rex Rune), with the app
 -- id omarchy-launch-tui would give them. The command goes through a shell, so
 -- $(...) in it runs when the key is pressed.
 local function foot(app, command)

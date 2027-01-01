@@ -1,0 +1,10 @@
+{
+  "chrome_theme": "desktop:Omarchy",
+  "dark_chrome_theme": "ghostty:Dark Modern",
+  "font_size_unit": "pt",
+  "light_chrome_theme": "desktop:Omarchy",
+  "match_system_appearance": true,
+  "terminal_theme": "named:Dark Modern",
+  "terminal_theme_chosen": true,
+  "terminal_theme_declared": true
+}

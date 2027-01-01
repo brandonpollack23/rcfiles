@@ -128,7 +128,7 @@ local function defaults()
   -- looknfeel.lua's hyprfocus animation is in this curve.
   hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 
-  local terminal = first({ "ghostty", "foot", "kitty", "alacritty", "xterm" })
+  local terminal = first({ "rex-rune", "ghostty", "foot", "kitty", "alacritty", "xterm" })
   if terminal then
     o.bind("SUPER + RETURN", "Terminal", terminal)
   end

@@ -41,12 +41,13 @@ pub fun ensure_shared_dirs(): Null? {
 }
 
 // Directories stow has to link whole, as one symlink, not file by file:
-// Omarchy saves shell.json by moving a new file over it, which would swap a
-// per-file link for a plain file. Of these, the ones `package` (in `repo`)
-// has that are real directories under `base`, where stow would go inside.
+// Omarchy saves shell.json, and Rex Rune workspace.json, by moving a new file
+// over it, which would swap a per-file link for a plain file. Of these, the
+// ones `package` (in `repo`) has that are real directories under `base`, where
+// stow would go inside.
 pub fun unfolded_dirs(package: Text, repo: Text, base: Text): [Text] {
     let found = [Text]
-    for dir in [".config/omarchy"] {
+    for dir in [".config/omarchy", ".config/rex-rune"] {
         trust $ [ -d "{repo}/{package}/{dir}" ] && [ -d "{base}/{dir}" ] && [ ! -L "{base}/{dir}" ] $
         if status() == 0 {
             found += [dir]
