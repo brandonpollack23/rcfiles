@@ -1,6 +1,13 @@
 {
   "blankMs": 60000,
-  "design": "screensaver",
+  "design": "poster",
   "openAs": "full",
-  "unlock": "fade"
+  "unlock": "fade",
+  "favorites": [
+    "poster",
+    "screensaver",
+    "metro",
+    "blueprint",
+    "terminal"
+  ]
 }

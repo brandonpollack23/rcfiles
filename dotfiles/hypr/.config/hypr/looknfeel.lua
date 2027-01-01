@@ -177,9 +177,7 @@ end
 --   },
 -- })
 
--- >>> omaland managed block >>>
--- Written by Omaland. Safe to hand-edit: Omaland re-reads this block
--- every time it opens, and only ever rewrites what's between the fences.
+-- Blur and shadows, which Omarchy turns off, and floating windows that snap.
 hl.config({
   decoration = {
     blur = {
@@ -197,7 +195,6 @@ hl.config({
     },
   },
 })
--- <<< omaland managed block <<<
 
 -- Opt another application in to Omarchy's standard transparency.
 -- Find its class with: hyprctl clients

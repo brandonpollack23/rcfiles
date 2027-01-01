@@ -1,20 +1,17 @@
 # Omarchy shell plugins cloned from git: id, git URL, commit. Written by
 # `mise run plugins-lock`; run it after `omarchy plugin add`, `update` or
 # `remove`. `mise run plugins` clones any that are missing at these commits.
-bobbynicholas.omaland https://github.com/bobby-nicholas/omaland.git 22e736a9c3bb76ac79b52cdf7a576ae91459ead9
 brandonpollack23.beautiful-workspace-bar https://github.com/brandonpollack23/omarchy-beautiful-workspace-bar.git fb94e48a754f7acf87778607bc80f1eea739f29c
 brpol.notifications https://github.com/brandonpollack23/omarchy-notifications.git f02116fcafba77a7e7a3388c599ff773cfa1ed5e
 com.omastorm.radar git@github.com:brandonpollack23/omastorm.git e3c07ef8594076355fd7b792b5a913c33282a8e4
-costafot.markets https://github.com/costafot/omarchy-markets b0b9dfc8aeaca027ded2bd678c38ffe75a6d7211
+costafot.omarchy-markets https://github.com/CostaFot/omarchy-markets e99ace84a597bbb41f5dc552189548a543d7bb8f
 evindor.keystroke https://github.com/evindor/keystroke.git 0c74f2dd7466f25faf2cda4a39697f237afbe774
-huacnlee.which-key https://github.com/huacnlee/omarchy-which-key.git a80451064fb1f354cb86ecad0a3d610218e75bd5
 io.github.asmyshlyaev177.last-session https://github.com/brandonpollack23/omarchy-last-session.git aecfcbe9f5d3b19b9232800fe86a93dc1f804d89
-io.github.elevate08.qs-bitwarden-cli https://github.com/Elevate08/qs-bitwarden-cli.git d0a95ebad981ccf5d1c0b214e79089ffd11ff291
+io.github.elevate08.qs-bitwarden-cli https://github.com/Elevate08/qs-bitwarden-cli.git 3125ba9733c4c1008e0369f07476dddaaddef647
 io.github.guiestrela.weather https://github.com/guiestrela/weather.git 554cb546af42ab40c3072a7e71a9af2f7505c2cb
-io.github.orienw.fresh-wallpaper https://github.com/orienw/omarchy-fresh-wallpaper.git b12f2198bc1e8824ca54f0ee8b6619e0fa0c548b
-io.github.sirjul1337.lock-explorer https://github.com/SirJul1337/omarchy-lock-explorer.git 2eea8816bae146ec4bed1894b71bb9b2350b063d
-meviusisback.hw-monitor https://github.com/meviusisback/omarchy-hw-monitor.git a74aaec13545b3d4f088b0c4cbbb37e9f6be77dc
-omaconnect https://github.com/jitendradara12/omaconnect.git cd72bfd286b80dbebdaa160f7793097bb590fbfb
-omamail https://github.com/huacnlee/omamail.git 9dd2b42e5d11eebeeb501dd3dbcc66085b7c0fc6
+io.github.orienw.fresh-wallpaper https://github.com/orienw/omarchy-fresh-wallpaper.git d6f835a0bdf867553f66a11bdc9b9c17ce555fa3
+io.github.sirjul1337.lock-explorer https://github.com/SirJul1337/omarchy-lock-explorer.git 3750082fbec2054fa4586738de69b21884488441
+meviusisback.hw-monitor https://github.com/meviusisback/omarchy-hw-monitor.git f354f3f25b2e82a4c793bb01db34cf557b4d6933
+omaconnect https://github.com/jitendradara12/omaconnect.git 90330cc37942684a3572e7106f61aaeae13f8044
 ronald.input-sources https://github.com/ronaldlangeveld/omarchy-input-sources e2c61742a91070c5a613751d8dbbbdac29d74f28
 

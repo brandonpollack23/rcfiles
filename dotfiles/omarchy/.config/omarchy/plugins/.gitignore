@@ -1,11 +1,9 @@
 # Written by `mise run plugins-lock`: the plugins in plugins.lock.
-/bobbynicholas.omaland/
 /brandonpollack23.beautiful-workspace-bar/
 /brpol.notifications/
 /com.omastorm.radar/
-/costafot.markets/
+/costafot.omarchy-markets/
 /evindor.keystroke/
-/huacnlee.which-key/
 /io.github.asmyshlyaev177.last-session/
 /io.github.elevate08.qs-bitwarden-cli/
 /io.github.guiestrela.weather/
@@ -13,6 +11,5 @@
 /io.github.sirjul1337.lock-explorer/
 /meviusisback.hw-monitor/
 /omaconnect/
-/omamail/
 /ronald.input-sources/
 

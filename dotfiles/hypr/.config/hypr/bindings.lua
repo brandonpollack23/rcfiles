@@ -178,11 +178,11 @@ o.bind("SUPER + R", "Omarchy menu", "omarchy-menu toggle")
 
 -- Keybindings on SUPER + ?, the help key, and Passwords from there to SUPER + I.
 hl.unbind("SUPER + SHIFT + SLASH")
-o.bind("SUPER + SHIFT + SLASH", "Keybindings", "omarchy-menu-keybindings")
+-- Keystroke 1.5.2 opens its root for omarchy-menu-keybindings on Omarchy 4.6, so
+-- open its Hotkeys screen directly (https://github.com/evindor/keystroke/issues/62).
+o.bind("SUPER + SHIFT + SLASH", "Keybindings", "omarchy-shell shell summon omarchy.menu '{\"scope\":\"hotkeys\",\"title\":\"Hotkeys\"}'")
 -- Bitwarden's panel from the qs-bitwarden-cli shell plugin (plugins.lock).
 o.bind("SUPER + I", "Passwords", "omarchy-shell io.github.elevate08.qs-bitwarden-cli toggle")
--- The omamail shell plugin's inbox window.
-o.bind("SUPER + CTRL + ALT + E", "Omamail", "omarchy shell shell toggle omamail '{}'")
 
 -- Google Calendar on SUPER + SHIFT + C instead of HEY's.
 hl.unbind("SUPER + SHIFT + C")
@@ -254,7 +254,7 @@ o.bind("SUPER + SHIFT + D", "Overview", function()
 end)
 
 -- Taskbar
-o.bind("SUPER + CTRL + ALT + S", "Stocks/Market Ticker", "omarchy-shell costafot.markets toggle")
+o.bind("SUPER + CTRL + ALT + S", "Stocks/Market Ticker", "omarchy-shell costafot.omarchy-markets toggle")
 -- Weather opens the Better Weather plugin (plugins.lock), which replaces
 -- omarchy.weather on the bar; Omarchy's binding toggles the built-in panel.
 hl.unbind("SUPER + CTRL + ALT + W")

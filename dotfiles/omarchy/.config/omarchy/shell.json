@@ -53,7 +53,7 @@
           "id": "omarchy.system-update"
         },
         {
-          "id": "costafot.markets",
+          "id": "costafot.omarchy-markets",
           "stripShowPrice": false
         },
         {
@@ -68,7 +68,8 @@
           "mode": "icons",
           "ramFormat": "used/total",
           "tempFormat": "degree",
-          "topProcSort": "ram"
+          "topProcSort": "ram",
+          "showGpuTemp": false
         }
       ],
       "left": [
@@ -96,22 +97,6 @@
         },
         {
           "id": "omarchy.keyboard-layout"
-        },
-        {
-          "appearance": "System",
-          "contentDirection": "Auto",
-          "defaultQuery": "in:inbox",
-          "heavyMessageRendering": "Show plain text first",
-          "id": "omamail",
-          "maxMessages": 50,
-          "notifyNewMail": "Off",
-          "oauthPort": 9481,
-          "refreshIntervalSec": 120,
-          "showBarIcon": true,
-          "suggestEvents": true,
-          "undoSendSeconds": 30,
-          "unifiedCalendarView": false,
-          "unifiedMailboxes": false
         },
         {
           "autoLockMinutes": 0,
@@ -182,17 +167,21 @@
       "id": "io.github.asmyshlyaev177.last-session"
     },
     {
-      "id": "bobbynicholas.omaland"
-    },
-    {
       "id": "brpol.notifications"
     },
     {
-      "blankMs": 60000,
-      "design": "screensaver",
       "id": "io.github.sirjul1337.lock-explorer",
+      "blankMs": 60000,
+      "design": "poster",
       "openAs": "full",
-      "unlock": "fade"
+      "unlock": "fade",
+      "favorites": [
+        "poster",
+        "screensaver",
+        "metro",
+        "blueprint",
+        "terminal"
+      ]
     },
     {
       "id": "io.voxtype.settings"
