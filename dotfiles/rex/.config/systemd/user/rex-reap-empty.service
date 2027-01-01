@@ -1,0 +1,14 @@
+# Starts and stops with the Rex server. Enabled by `mise run rex`.
+[Unit]
+Description=End Rex sessions when their last pane closes
+BindsTo=rex.service
+After=rex.service
+
+[Service]
+ExecStart=%h/.local/bin/rex-reap-empty
+# The event stream ends when the connection drops.
+Restart=always
+RestartSec=2s
+
+[Install]
+WantedBy=rex.service

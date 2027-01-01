@@ -1,0 +1,94 @@
+#!/bin/bash
+
+# Super + Return: open Rex Rune on the session "main", making it if there isn't
+# one. While a window already has main open, open a new session instead.
+#
+# Rune closes no session itself (only --exec ones), so this does it for the ones
+# made here: closing the window ends its session if that has a single tab with a
+# single pane and nothing running in it. Main always stays. rex-reap-empty ends
+# sessions whose last pane closed, and the window then closes here.
+
+set -uo pipefail
+
+MAIN=main
+
+command -v rex-rune >/dev/null || exec omarchy-launch-terminal
+
+session_id() {
+  rex ls --json | jq -r --arg label "$1" 'first(.sessions[]? | select(.label == $label) | .session_id) // empty'
+}
+
+# Whether a Rune window on this machine is attached to session $1. A client in
+# another app, such as Rex on the Mac, attaches to every session it lists, so
+# those don't count.
+open_in_rune() {
+  local pid
+  for pid in $(rex session inspect "$1" --json 2>/dev/null | jq -r '.clients[]?.principal.pid // empty'); do
+    [[ $(readlink "/proc/$pid/exe") == */rex-rune ]] && return 0
+  done
+  return 1
+}
+
+# Whether session $1 is one tab with one pane, whose shell has no child, in the
+# foreground or the background. Anything it can't tell counts as busy.
+idle_single_pane() {
+  local block shell
+  rex session inspect "$1" --json | jq -e '.windows | length == 1' >/dev/null || return 1
+  block=$(rex block ls -s "$1" --json | jq -er '.blocks | select(length == 1) | .[0].block_id') || return 1
+  shell=$(rex block call -s "$1" -b "$block" process | jq -er '.child.pid') || return 1
+  [[ -d /proc/$shell ]] || return 1
+  ! pgrep -P "$shell" >/dev/null
+}
+
+cwd=$(omarchy-cmd-terminal-cwd)
+
+# Held for as long as the window on main is open, so a second press before that
+# window has attached doesn't open main again. Commands below close it (9>&-),
+# or they would keep it held.
+exec 9>"$XDG_RUNTIME_DIR/rex-terminal-main.lock"
+session=""
+keep=0
+if flock -n 9; then
+  session=$(session_id "$MAIN" 9>&-)
+  if [[ -z $session ]]; then
+    session=$(rex new "$MAIN" --cwd "$cwd" 9>&-)
+    keep=1
+  elif ! open_in_rune "$session" 9>&-; then
+    keep=1
+  else
+    session=""
+  fi
+fi
+if ((!keep)); then
+  exec 9>&-
+  session=$(rex new --cwd "$cwd")
+fi
+if [[ -z $session ]]; then
+  notify-send "Rex" "Could not open a session: is the server running?"
+  exit 1
+fi
+
+rex-rune --session "$session" 9>&- &
+rune=$!
+
+# Rune stays open, blank, when its session ends. Close it, unless it has moved on
+# to another session. A wait that fails is the server stopping: leave the window.
+(
+  rex wait "$session" >/dev/null 2>&1 || exit
+  sleep 0.5
+  for other in $(rex ls --json | jq -r '.sessions[]?.session_id'); do
+    rex session inspect "$other" --json 2>/dev/null |
+      jq -e --argjson pid "$rune" 'any(.clients[]?; .principal.pid == $pid)' >/dev/null && exit
+  done
+  kill "$rune" 2>/dev/null
+) 9>&- &
+watcher=$!
+
+wait "$rune"
+pkill -P "$watcher" 2>/dev/null
+kill "$watcher" 2>/dev/null
+
+if ((!keep)) && ! open_in_rune "$session" && idle_single_pane "$session" 2>/dev/null; then
+  rex kill "$session"
+fi
+exit 0

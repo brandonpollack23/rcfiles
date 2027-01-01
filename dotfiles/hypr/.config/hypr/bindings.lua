@@ -147,6 +147,12 @@ o.bind("SUPER + ALT + L", "Cycle workspace layout", function()
   require("hypr.layouts").cycle()
 end)
 
+-- The terminal opens Rex's "main" session, or a new one while main is open
+-- (dotfiles/rex's rex-terminal). Omarchy's own launcher passes Rune --dir, which
+-- makes a session every time and never closes it. Without Rune it still runs.
+hl.unbind("SUPER + RETURN")
+o.bind("SUPER + RETURN", "Terminal", "uwsm-app -p OOMPolicy=continue -- rex-terminal")
+
 -- TUIs open in foot rather than the default terminal (Rex Rune), with the app
 -- id omarchy-launch-tui would give them. The command goes through a shell, so
 -- $(...) in it runs when the key is pressed.

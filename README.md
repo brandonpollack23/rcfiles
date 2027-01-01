@@ -37,7 +37,7 @@ repo's `mise.toml`, has mise install amber and yq (`mise install`), then runs
 | `obsidian`       | syncs the Obsidian vault to `~/Obsidian` in the background with Obsidian Headless (`ob sync --continuous`, a launchd agent on the Mac, a systemd user service on Linux), logging in and connecting the vault from the `OBSIDIAN_*` secrets. Where the desktop app is installed it first asks whether `ob` or the app's own Sync does it (Obsidian says not to run both), remembered in `~/.config/rcfiles/obsidian-sync`; `--sync headless\|app` picks again |
 | `qmd`            | writes `~/.config/qmd/brain.yml` (from `scripts/lib/qmd-brain.yml`) and runs a watchexec launchd agent / systemd user service that re-indexes `~/Obsidian` with qmd whenever a note changes; search it with `qmd-brain search\|vsearch\|query "..."` |
 | `firewall`       | on Linux with ufw and Steam, opens Steam's streaming ports (Remote Play: UDP 27031-27036, TCP 27036-27037; Steam Link VR for the Steam Frame: UDP 10400-10401) to the private IPv4 ranges, through a ufw app profile in `/etc/ufw/applications.d` |
-| `rex`            | on Linux with Rex installed, enables its systemd user socket (`rex.socket`), which starts the server on the first `rex` command or client |
+| `rex`            | on Linux with Rex installed, enables its systemd user socket (`rex.socket`), which starts the server on the first `rex` command or client, and `rex-reap-empty.service`, which ends sessions whose last pane closed |
 | `setup`          | logs in to GitHub (`gh auth login`, git credentials in `~/.gitconfig.local`) and checks git, jj and neovim are ready, running `deps`, `stow` or `plugins` for anything missing |
 
 `packages.toml` groups the packages: `core` (the shell, editor and git tools;

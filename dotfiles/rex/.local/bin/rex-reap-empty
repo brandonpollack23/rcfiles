@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# End each Rex session when its last pane closes; Rex keeps the empty session
+# otherwise. Run by rex-reap-empty.service, next to the server.
+
+set -uo pipefail
+
+reap() {
+  rex session inspect "$1" --json 2>/dev/null | jq -e '(.windows // []) | length == 0' >/dev/null || return
+  # A pane detached from the layout still runs, with no window to show for it.
+  rex block ls -s "$1" --json 2>/dev/null | jq -e '(.blocks // []) | length == 0' >/dev/null || return
+  echo "ending empty session $1"
+  rex kill "$1"
+}
+
+# Follow events first, so that none is missed during the sweep.
+exec 3< <(exec rex events --json)
+for session in $(rex ls --json | jq -r '.sessions[]?.session_id'); do
+  reap "$session"
+done
+
+# A view change covers a pane moved to another session as well as one closed.
+while read -r session; do
+  reap "$session"
+done < <(jq --unbuffered -r 'select(.type == "session_event")
+  | .payload | select(.event.type == "block_closed" or .event.type == "session_view_changed")
+  | .session_id' <&3)
