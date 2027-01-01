@@ -1,0 +1,35 @@
+#!/usr/bin/env -S amber run --target bash-3.2 --
+//MISE alias="rex"
+//MISE description="Start the Rex server on demand from its systemd user socket, on Linux"
+//MISE wait_for=["deps", "stow"]
+//USAGE flag "-n --dry-run" help="Print the commands instead of running them"
+// Rex's package installs the units but leaves them off. With the socket on,
+// systemd starts the server on the first `rex` command or client to connect.
+// After stow, so that server's first start reads dotfiles/rex's init.lua.
+
+import { env_var_get, is_command } from "std/env"
+import { run, set_dry_run, is_dry_run } from "./lib/run.ab"
+
+// Exits (successfully, so `install` goes on) where there is no socket to turn
+// on: no systemd (the Mac), or no Rex.
+fun ensure_supported(): Null {
+    if not is_command("systemctl") {
+        echo("rex: skipped, there is no systemd here")
+        exit(0)
+    }
+    trust $ systemctl --user cat rex.socket >/dev/null 2>&1 $
+    if status() != 0 {
+        echo("rex: skipped, Rex is not installed (it is in the desktop group: mise run deps desktop)")
+        exit(0)
+    }
+}
+
+main {
+    set_dry_run(trust env_var_get("usage_dry_run") == "true")
+    ensure_supported()
+    // Does nothing when it's already on, and leaves a running server alone.
+    run("systemctl --user enable --now rex.socket")?
+    if not is_dry_run() {
+        echo("rex: the server starts on demand (rex.socket)")
+    }
+}
