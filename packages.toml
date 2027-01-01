@@ -214,6 +214,8 @@ fortune = { arch = "fortune-mod", desc = "Random quotations" }
 [packages.desktop]
 # Debian and Fedora skip casks, Ghostty included: https://ghostty.org/docs/install/binary
 ghostty = { cask = true, desc = "Fast, native, GPU-accelerated terminal emulator" }
+rex = { arch = "rex-preview-bin", brew = false, desc = "Terminal multiplexer: server and CLI, preview channel (dotfiles/rex)" }
+rex-rune = { arch = "rex-rune-bin", brew = false, desc = "Native Linux client for Rex" }
 font-jetbrains-mono = { cask = true, arch = "ttf-jetbrains-mono", desc = "JetBrains Mono font" }
 google-chrome = { cask = true, desc = "Web browser" }
 google-drive = { cask = true, arch = false, desc = "Google Drive sync client" }
